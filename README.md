@@ -8,44 +8,55 @@ Use Node.js 24 (`nvm use`) and npm:
 npm ci
 npm run typecheck
 npm test
+npx playwright install chromium   # once, for the browser tests
+npm run test:browser
 ```
 
-Both typechecking and testing first run the pinned SUSHI compiler against this repository's FSH.
-The generated file `fsh-generated/resources/Questionnaire-GPChronicConditionManagementPlan.json`
-is the form under test. Generated files are ignored; a separate Questionnaire snapshot is not
-needed. Generation clears previous SUSHI output and stops on compiler errors or missing/invalid
-Questionnaire JSON. Java and the IG Publisher are not required for these tests.
+`typecheck`, `test` and `test:browser` first run SUSHI against this repository's FSH and test the generated
+`fsh-generated/resources/Questionnaire-GPChronicConditionManagementPlan.json`. Generation clears
+previous output and stops on compiler errors or a missing or invalid Questionnaire. Java and the IG
+Publisher are not needed. To run one file: `npm test -- test/population.test.tsx`.
 
-To run one file, use `npm test -- test/population.test.tsx`. To generate without running tests,
-use `npm run generate`.
+The tests use the published `@aehrc/questionnaire-test-toolkit` and `@aehrc/smart-forms-renderer`
+pinned in `package.json`; `package-lock.json` pins everything else, including the SDC operation
+packages. Update them together and run the complete suite.
 
-The 41 tests in `test/` were migrated from Smart Forms source revision
-`3073a6addbb0b108d511d7c79b351f9c1a789dfd`. They cover calculations, conditional behaviour and 17
-population scenarios and require the exact `@aehrc/questionnaire-test-toolkit@0.2.0` release; no
-Smart Forms source checkout or library builds are required. The renderer version is pinned in `package.json`
-and the SDC operation versions by `package-lock.json`. Update them deliberately with the lockfile and a complete suite run.
+### What is covered
 
-Installation and SUSHI's initial FHIR package downloads require network access. Test execution
-also requires network access: the questionnaire's `choice` items resolve their external
-`answerValueSet`s against the public Ontoserver at `https://r4.ontoserver.csiro.au/fhir`. The
-suite uses the real browser entry point of `fhirclient` (configured in `vitest.config.ts`); there
-are no vendored expansions, terminology mocks or network guards. When the terminology server is
-unreachable, the renderer can still render the form, but externally backed choices have no options
-and the terminology-dependent tests fail.
+- `test/` (Vitest and jsdom, 167 tests in 10 files): calculations, enable-when and conditional
+  display, constraints, hidden and read-only items, repeating groups and questions, item controls,
+  tab navigation, and population from patient, practitioner, PractitionerRole and clinical data.
+  `test/support.test.tsx` checks the test helpers themselves.
+- `browser/layout.spec.ts` (Playwright, Chromium): the form at 1280×900 (tabs) and 600×900 (smaller
+  screen).
 
-Patient, practitioner, PractitionerRole, Location and clinical FHIR responses are supplied through
-ordered toolkit request definitions. Specific searches must remain before broader matches because
-the first match wins. These mocked responses demonstrate Questionnaire population against supplied
-data; they do not test a clinical server's search behaviour, persistence or SMART launch. Tests run
-one file at a time with the Sydney timezone; the clock is not frozen. The completed-plan fixture is
-derived relative to execution time so it stays inside the form's 12-month Review window.
+Tests find items by `linkId` and check the visible form, the QuestionnaireResponse, or both.
 
-Population coverage includes patient details and addresses, practitioner details, conditions,
-allergies, medications, vital signs, smoking and alcohol status, and one recent completed-plan plus
-existing-draft path. The plan case does not cover every selection branch. The migration otherwise
-preserves the original assertions and their limitations: some helpers use `fireEvent`, which can
-change disabled/read-only fields; some positive conditional cases only exercise helpers; and
-negative checks wait for lookup failure. This is focused regression coverage, not complete clinical,
-FHIR server or form conformance testing. The workflow in
-`.github/workflows/questionnaire-tests.yml` runs generation, typechecking and all tests on pushes
-and pull requests.
+### Repeatable runs
+
+- **Clock:** `useFormEnvironment` (`test/support/environment.ts`) sets the date to
+  2026-08-17 12:00 Australia/Sydney. Only `Date` is faked, and it keeps advancing, so the
+  renderer's debounced updates still run. Fixture dates are fixed (for example, the completed plan
+  is dated 2026-02-18).
+- **Timezone:** the npm scripts set `TZ=Australia/Sydney`, and form tests refuse to run in any
+  other timezone.
+- **Screen size:** each form suite sets its viewport (1280×900 by default, 600×900 for the
+  smaller-screen cases).
+- **Clinical requests:** the toolkit's `fetchResourceCallback` serves fixtures by exact query
+  (`test/support/clinicalRequests.ts`). A request with no fixture fails the test.
+- **Console output:** any console warning or error fails the test (`test/setup.ts`), except the
+  renderer's known `react-beautiful-dnd` `defaultProps` warning, listed in
+  `test/support/diagnostics.ts`.
+
+Terminology is not mocked. Installation, SUSHI's FHIR package downloads and the tests need network
+access: `choice` items expand their `answerValueSet`s against the public Ontoserver at
+`https://r4.ontoserver.csiro.au/fhir`. If it is unreachable, the terminology-dependent tests fail.
+
+Fixture responses show how the form populates from supplied data. They do not test a clinical
+server's searches, persistence or SMART launch.
+
+### CI
+
+`.github/workflows/questionnaire-tests.yml` runs on pushes and pull requests. The `test` job
+generates the Questionnaire, typechecks and runs `npm test` (about 20 minutes). The `browser` job
+runs `npm run test:browser` and uploads `browser-results/` if it fails.
