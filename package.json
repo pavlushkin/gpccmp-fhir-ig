@@ -19,8 +19,8 @@
     "test:browser": "TZ=Australia/Sydney playwright test"
   },
   "devDependencies": {
-    "@aehrc/questionnaire-test-toolkit": "0.1.1",
-    "@aehrc/smart-forms-renderer": "1.5.0",
+    "@aehrc/questionnaire-test-toolkit": "0.2.0",
+    "@aehrc/smart-forms-renderer": "1.6.0",
     "@playwright/test": "1.60.0",
     "@tanstack/react-query": "5.90.5",
     "@testing-library/dom": "10.4.0",
@@ -38,9 +38,5 @@
     "typescript": "5.9.3",
     "vite": "7.3.7",
     "vitest": "3.2.4"
-  },
-  "overrides": {
-    "@aehrc/sdc-populate": "4.7.2",
-    "@aehrc/sdc-template-extract": "1.0.16"
   }
 }
