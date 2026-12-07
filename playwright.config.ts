@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 180000,
+  timeout: process.env.CI ? 360000 : 180000,
   expect: { timeout: 15000 },
   reporter: [
     ['list'],
