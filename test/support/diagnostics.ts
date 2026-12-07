@@ -28,22 +28,6 @@ export function trackedConsoleException(args: readonly unknown[]) {
 /** Console calls recorded by the gate in test/setup.ts for the current test. */
 export const consoleDiagnostics: unknown[][] = [];
 
-/**
- * Remove and return the diagnostics a case deliberately provokes, so the case asserts them and
- * the gate still fails every other message.
- */
-export function takeConsoleDiagnostics(match: (message: string) => boolean) {
-  const taken: string[] = [];
-  for (let i = consoleDiagnostics.length - 1; i >= 0; i--) {
-    const message = consoleDiagnostics[i].map(String).join(' ');
-    if (match(message)) {
-      taken.unshift(message);
-      consoleDiagnostics.splice(i, 1);
-    }
-  }
-  return taken;
-}
-
 /** Browser console text is the space-joined arguments, ending with the component stack. */
 export function trackedBrowserConsoleException(text: string) {
   return trackedConsoleExceptions.find((exception) =>

@@ -13,7 +13,6 @@
     "typecheck": "tsc --noEmit",
     "pretest": "npm run generate",
     "test": "TZ=Australia/Sydney vitest run",
-    "test:toolkit-candidate": "node tooling/verify-toolkit-candidate.mjs",
     "browser:serve": "vite --config vite.browser.config.ts",
     "pretest:browser": "npm run generate",
     "test:browser": "TZ=Australia/Sydney playwright test"
