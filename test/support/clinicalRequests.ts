@@ -1,6 +1,6 @@
 import type { FhirResource } from 'fhir/r4';
 
-function requestKey(query: string): string {
+export function requestKey(query: string): string {
   const separator = query.indexOf('?');
   if (separator < 0) return query;
   const entries = [...new URLSearchParams(query.slice(separator + 1))].sort(
