@@ -5,7 +5,7 @@ import type {
   Location,
   QuestionnaireResponse
 } from 'fhir/r4';
-import { createClinicalAdapter } from './clinicalRequests';
+import { createStrictRequests } from '@aehrc/questionnaire-test-toolkit';
 import {
   patient as defaultPatient,
   practitionerRole,
@@ -35,7 +35,7 @@ export function gpccmpClinicalAdapter({
     (r): r is QuestionnaireResponse =>
       r.resourceType === 'QuestionnaireResponse'
   );
-  return createClinicalAdapter([
+  return createStrictRequests([
     [`PractitionerRole/${role.id}`, role],
     [
       `PractitionerRole?_id=${role.id}&_include=PractitionerRole:location`,

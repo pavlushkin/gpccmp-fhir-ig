@@ -57,6 +57,6 @@ createRoot(document.getElementById('root')!).render(
         reference: `PractitionerRole/${practitionerRole.id}`
       }
     ]}
-    fetchResourceCallback={adapter.callback}
+    fetchResourceCallback={adapter.fetchResourceCallback}
   />
 );
