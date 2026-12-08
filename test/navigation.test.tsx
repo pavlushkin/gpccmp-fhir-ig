@@ -1,10 +1,13 @@
 import { act, fireEvent, waitFor, within } from '@testing-library/react';
-import { inputText, selectTab } from '@aehrc/questionnaire-test-toolkit';
+import {
+  inputText,
+  installViewport,
+  selectTab
+} from '@aehrc/questionnaire-test-toolkit';
 import { expectAnswers, renderGpccmp } from './support/form';
 import { requireItem } from './support/items';
 import {
   useFormEnvironment,
-  installViewport,
   DESKTOP,
   SMALL_SCREEN
 } from './support/environment';

@@ -7,7 +7,7 @@ import type {
   QuestionnaireResponseItem
 } from 'fhir/r4';
 import generated from '../fsh-generated/resources/Questionnaire-GPChronicConditionManagementPlan.json';
-import { requestKey } from './support/clinicalRequests';
+import { requestKey } from '@aehrc/questionnaire-test-toolkit';
 import { consoleDiagnostics } from './support/diagnostics';
 import { useFormEnvironment } from './support/environment';
 import { renderGpccmp, responseForPersistence } from './support/form';
@@ -237,7 +237,7 @@ async function populate(
     fetchResourceCallback: async (query, config) => {
       const override = respond?.(requestKey(query));
       if (override instanceof Error) throw override;
-      return override ?? adapter.callback(query, config);
+      return override ?? adapter.fetchResourceCallback(query, config);
     },
     fetchResourceRequestConfig: { sourceServerUrl: 'http://mock.example' }
   });

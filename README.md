@@ -23,7 +23,7 @@ packages. Update them together and run the complete suite.
 
 ### What is covered
 
-- `test/` (Vitest and jsdom, 200 tests in 10 files): calculations, enable-when and conditional
+- `test/` (Vitest and jsdom, 198 tests in 10 files): calculations, enable-when and conditional
   display, constraints, hidden and read-only items, repeating groups and questions, item controls,
   tab navigation, and population from patient, practitioner, PractitionerRole and clinical data.
   `test/support.test.tsx` checks the test helpers themselves.
@@ -37,16 +37,18 @@ Tests find items by `linkId` and check the visible form, the QuestionnaireRespon
 
 ### Repeatable runs
 
-- **Clock:** `useFormEnvironment` (`test/support/environment.ts`) sets the date to
-  2026-08-17 12:00 Australia/Sydney. Only `Date` is faked, and it keeps advancing, so the
-  renderer's debounced updates still run. Fixture dates are fixed (for example, the completed plan
-  is dated 2026-02-18).
-- **Timezone:** the npm scripts set `TZ=Australia/Sydney`, and form tests refuse to run in any
-  other timezone.
-- **Screen size:** each form suite sets its viewport (1280×900 by default, 600×900 for the
-  smaller-screen cases).
-- **Clinical requests:** the toolkit's `fetchResourceCallback` serves fixtures by exact query
-  (`test/support/clinicalRequests.ts`). A request with no fixture fails the test.
+`useFormEnvironment` (`test/support/environment.ts`) applies the toolkit's environment helpers
+to each form suite:
+
+- **Clock:** `installClock` sets the date to 2026-08-17 12:00 Australia/Sydney. Only `Date`
+  changes, and it keeps advancing with real time, so the renderer's debounced updates still run.
+  Fixture dates are fixed (for example, the completed plan is dated 2026-02-18).
+- **Timezone:** the npm scripts set `TZ=Australia/Sydney`, and `assertTimeZone` makes form tests
+  refuse to run in any other timezone.
+- **Screen size:** `installViewport` sets each suite's viewport (1280×900 by default, 600×900 for
+  the smaller-screen cases).
+- **Clinical requests:** the toolkit's `createStrictRequests` serves fixtures by exact query
+  (`test/support/gpccmpClinical.ts`). A request with no fixture fails the test.
 - **Console output:** any console warning or error fails the test (`test/setup.ts`), except the
   renderer's known `react-beautiful-dnd` `defaultProps` warning, listed in
   `test/support/diagnostics.ts`.

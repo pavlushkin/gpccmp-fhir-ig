@@ -83,7 +83,7 @@ export async function renderGpccmp({
           reference: `PractitionerRole/${role.id}`
         }
       ]}
-      fetchResourceCallback={adapter.callback}
+      fetchResourceCallback={adapter.fetchResourceCallback}
     />
   );
   await waitForFormReady(rendered.container, ['patient-name', 'patient-age'], {
