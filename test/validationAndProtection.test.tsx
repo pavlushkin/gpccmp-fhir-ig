@@ -215,7 +215,7 @@ for (const value of ['3000', '300', '30000', 'ABCD', '']) {
   });
 }
 
-import { hiddenAnswers, protectedAnswers } from './support/slice5-fixtures';
+import { hiddenAnswers, protectedAnswers } from './support/protectionFixtures';
 import {
   allergy,
   currentMedication,
