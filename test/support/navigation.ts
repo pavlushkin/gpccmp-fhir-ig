@@ -3,7 +3,7 @@ export const navigationScenarios = [
   {
     section: 'patient',
     field: 'patient-additionalinformation',
-    value: 'S7 patient note',
+    value: 'Patient note',
     editable: true
   },
   {
@@ -15,13 +15,13 @@ export const navigationScenarios = [
   {
     section: 'clinicaldetails',
     field: 'clinicaldetails-observations-additionalinformation',
-    value: 'S7 clinical note',
+    value: 'Clinical note',
     editable: true
   },
   {
     section: 'plan',
     field: 'plan-conditions-comments',
-    value: 'S7 plan comment',
+    value: 'Plan comment',
     editable: true
   }
 ] as const;

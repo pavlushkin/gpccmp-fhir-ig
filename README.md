@@ -23,7 +23,7 @@ packages. Update them together and run the complete suite.
 
 ### What is covered
 
-- `test/` (Vitest and jsdom, 167 tests in 10 files): calculations, enable-when and conditional
+- `test/` (Vitest and jsdom, 167 tests in 9 files): calculations, enable-when and conditional
   display, constraints, hidden and read-only items, repeating groups and questions, item controls,
   tab navigation, and population from patient, practitioner, PractitionerRole and clinical data.
   `test/support.test.tsx` checks the test helpers themselves.

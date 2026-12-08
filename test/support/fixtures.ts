@@ -9,8 +9,11 @@ import type {
   AllergyIntolerance,
   MedicationStatement,
   Observation,
-  QuestionnaireResponse
+  QuestionnaireResponse,
+  QuestionnaireResponseItem,
+  QuestionnaireResponseItemAnswer
 } from 'fhir/r4';
+import { node, path } from './questionnaire';
 
 export const patient: Patient = {
   resourceType: 'Patient',
@@ -766,3 +769,35 @@ export function makeSearchSetBundle(resources: FhirResource[]): Bundle {
     }))
   };
 }
+
+export function saved(
+  values: {
+    id: string;
+    answer: QuestionnaireResponseItemAnswer[];
+    occurrences?: Record<string, number>;
+  }[]
+): QuestionnaireResponse {
+  const item: QuestionnaireResponseItem[] = [];
+  for (const value of values) {
+    let siblings = item;
+    for (const [index, step] of path(value.id, value.occurrences).entries()) {
+      let matches = siblings.filter((i) => i.linkId === step.linkId);
+      while (matches.length <= step.occurrence!) {
+        const created = { linkId: step.linkId };
+        siblings.push(created);
+        matches = siblings.filter((i) => i.linkId === step.linkId);
+      }
+      const current = matches[step.occurrence!]!;
+      if (index === node(value.id).path.length - 1)
+        current.answer = structuredClone(value.answer);
+      else siblings = current.item ??= [];
+    }
+  }
+  return { resourceType: 'QuestionnaireResponse', status: 'in-progress', item };
+}
+export const string = (valueString: string) => [{ valueString }];
+export const sct = (code: string, display: string) => ({
+  system: 'http://snomed.info/sct',
+  code,
+  display
+});

@@ -31,8 +31,8 @@ import {
 
 useFormEnvironment();
 
-describe('Population workflow for', () => {
-  test('T25 Patient details', async () => {
+describe('Population', () => {
+  test('populates patient details', async () => {
     const { container } = await renderGpccmp({ patient });
 
     await selectTab(container, 'patient');
@@ -425,7 +425,7 @@ describe('Population workflow for', () => {
     ]);
   });
 
-  test('T26 Patient with no fixed address', async () => {
+  test('populates the no-fixed-address flag from the patient and hides the home address details', async () => {
     const patientNoFixedAddress: Patient = {
       ...patient,
       address: [
@@ -477,7 +477,7 @@ describe('Population workflow for', () => {
     ).toEqual([]);
   });
 
-  test('T27 Practitioner details', async () => {
+  test('populates practitioner and clinic details', async () => {
     const { container } = await renderGpccmp();
 
     await selectTab(container, 'practitioner');
@@ -575,7 +575,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueString: '3000' }]);
   });
 
-  test('T28 Conditions', async () => {
+  test('populates recorded conditions', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [resolvedCondition]
@@ -664,7 +664,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2026-10-10' }]);
   });
 
-  test('T29 Allergies', async () => {
+  test('populates recorded allergies', async () => {
     const { container } = await renderGpccmp({ patient, resources: [allergy] });
 
     await selectTab(container, 'clinicaldetails');
@@ -753,7 +753,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueString: 'Patient experiences rash and swelling' }]);
   });
 
-  test('T30 Medications', async () => {
+  test('populates recorded medications', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [currentMedication]
@@ -865,7 +865,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueString: 'Patient should take with food' }]);
   });
 
-  test('T31 Height last result', async () => {
+  test('shows the last height result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsBodyHeight]
@@ -909,7 +909,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-11-20' }]);
   });
 
-  test('T32 Weight last result', async () => {
+  test('shows the last weight result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsBodyWeight]
@@ -953,7 +953,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-11-21' }]);
   });
 
-  test('T33 BMI last result', async () => {
+  test('shows the last BMI result calculated from the last height and weight', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsBodyHeight, obsBodyWeight]
@@ -997,7 +997,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDecimal: 70 }]);
   });
 
-  test('T34 Waist circumference last result', async () => {
+  test('shows the last waist circumference result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsWaistCircumference]
@@ -1040,7 +1040,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-11-23' }]);
   });
 
-  test('T35 Pulse rate last result', async () => {
+  test('shows the last pulse rate result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsHeartRate]
@@ -1083,7 +1083,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-12-04' }]);
   });
 
-  test('T36 Pulse rhythm last result', async () => {
+  test('shows the last pulse rhythm result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsHeartRhythm]
@@ -1133,7 +1133,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-12-03' }]);
   });
 
-  test('T37 Oxygen saturation last result', async () => {
+  test('shows the last oxygen saturation result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsOxygenSaturation]
@@ -1176,7 +1176,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-12-04' }]);
   });
 
-  test('T38 Blood pressure last result', async () => {
+  test('shows the last blood pressure result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsBloodPressure]
@@ -1231,7 +1231,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-12-02' }]);
   });
 
-  test('T39 Smoking status last result', async () => {
+  test('shows the last smoking status result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsTobaccoSmokingStatus]
@@ -1276,7 +1276,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-12-01' }]);
   });
 
-  test('T40 Alcohol consumption status last result', async () => {
+  test('shows the last alcohol consumption status result', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [obsAlcoholConsumption]
@@ -1323,7 +1323,7 @@ describe('Population workflow for', () => {
     ).toEqual([{ valueDate: '2025-12-04' }]);
   });
 
-  test('T41 Plan type', async () => {
+  test('populates plan type, last completed date and in-progress status from earlier plans', async () => {
     const { container } = await renderGpccmp({
       patient,
       resources: [questionnaireResponsePlan, questionnaireResponsePlanDraft]

@@ -171,7 +171,7 @@ async function expectReachable(control: Locator, page: Page) {
   if (await control.isEnabled()) await control.click({ trial: true });
 }
 
-test('S7 browser: navigation, answer persistence and structural controls remain reachable without page overflow', async ({
+test('opens every section, saves its answer and keeps structural controls reachable without page overflow', async ({
   page
 }, testInfo) => {
   const small = testInfo.project.name === 'small-screen';

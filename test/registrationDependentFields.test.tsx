@@ -15,23 +15,22 @@ import { patient } from './support/fixtures';
 useFormEnvironment();
 
 // Literal DOBs avoid the separately tracked exact-birthday defect (FORM-02).
-for (const [group, prefix, birthDate, age, first] of [
-  ['My Aged Care question', 'patient-myagedcare', '1975-08-16', 51, 13],
+for (const [group, prefix, birthDate, age] of [
+  ['My Aged Care question', 'patient-myagedcare', '1975-08-16', 51],
   [
     'National Disability Insurance Scheme question',
     'patient-ndis',
     '2002-08-16',
-    24,
-    16
+    24
   ]
 ] as const) {
   describe(group, () => {
-    for (const [index, option, code] of [
-      [0, 'Yes', 'Y'],
-      [1, 'No', 'N'],
-      [2, 'Pending', 'NAV']
+    for (const [option, code] of [
+      ['Yes', 'Y'],
+      ['No', 'N'],
+      ['Pending', 'NAV']
     ] as const) {
-      test(`T${first + index} for ${option}`, async () => {
+      test(`${option === 'Yes' ? 'shows and saves the registration number' : 'hides the registration number, leaves it out of the saved response and restores it on Yes'} when ${option} is selected`, async () => {
         const { container } = await renderGpccmp({
           patient: { ...patient, birthDate }
         });

@@ -7,24 +7,19 @@ import {
   selectTab
 } from '@aehrc/questionnaire-test-toolkit';
 import { useFormEnvironment } from './support/environment';
-import { requireItem, queryItems } from './support/items';
-import { renderGpccmp } from './support/form';
-import { practitionerRole } from './support/fixtures';
+import { requireItem, queryItems, openGoals } from './support/items';
 import {
   answers,
   expectAnswers,
   expectGroupCount,
-  node,
-  nodes,
-  saved,
-  string,
-  sct,
-  openGoals
-} from './support/slice6';
+  renderGpccmp
+} from './support/form';
+import { practitionerRole, saved, string, sct } from './support/fixtures';
+import { node, nodes } from './support/questionnaire';
 
 useFormEnvironment();
 
-test('S6 patient-contacts: add, change, clear and remove preserve the exact sibling', async () => {
+test('adds, changes, clears and removes patient contacts without affecting the other contact', async () => {
   const group = 'patient-contacts',
     field = 'patient-contacts-name';
   const { container } = await renderGpccmp();
@@ -116,7 +111,7 @@ function rows(scope: HTMLElement, group: string, table: boolean) {
 }
 
 for (const [group, field, table] of editableGroups) {
-  test(`S6 repeat ${group}: add/change/clear/remove with sibling and parent isolation`, async () => {
+  test(`adds, changes, clears and removes ${group} rows without affecting sibling rows or other parents`, async () => {
     const nested = group.startsWith('plan-goalstasks-');
     const outer = 'plan-goalstasks';
     const { container } = await renderGpccmp({
@@ -207,7 +202,7 @@ const editableQuestions = [
   'notes-additionalcomments'
 ];
 for (const id of editableQuestions) {
-  test(`S6 answers ${id}: distinct values, add/change/clear/remove and sibling scope`, async () => {
+  test(`adds, changes, clears and removes repeated ${id} answers within one parent`, async () => {
     const parent = node(id)
       .path.slice(0, -1)
       .reverse()
@@ -317,7 +312,7 @@ const protectedQuestions = [
   ]
 ] as const;
 for (const [id, first, second] of protectedQuestions) {
-  test(`S6 protected answers ${id}: multiple typed values, actual locks, remount`, async () => {
+  test(`locks both saved ${id} answers and keeps them after reloading`, async () => {
     const expected = [...first, ...second];
     const response = saved([{ id, answer: expected }]);
     const mount = async () => {
@@ -378,7 +373,7 @@ for (const [group, field, first, second] of [
     'PO Box 20'
   ]
 ] as const) {
-  test(`S6 protected group ${group}: two saved instances, locks and reload retention`, async () => {
+  test(`locks both saved ${group} instances and keeps them after reloading`, async () => {
     const response = saved([
       { id: field, answer: string(first), occurrences: { [group]: 0 } },
       { id: field, answer: string(second), occurrences: { [group]: 1 } }
@@ -436,7 +431,7 @@ for (const [group, protectedField, coding, field, table] of [
     false
   ]
 ] as const) {
-  test(`S6 recorded ${group}: protected row identity, editable changes and scoped removal`, async () => {
+  test(`keeps recorded ${group} rows locked while their editable fields change and a row is removed`, async () => {
     const { chooseSelectOption } = await import(
       '@aehrc/questionnaire-test-toolkit'
     );
@@ -527,7 +522,7 @@ for (const [group, protectedField, coding, field, table] of [
   });
 }
 
-test('S6 plan-goalstasks: add and remove a parent retains its nested goals and neighboring parent associations', async () => {
+test("keeps each goals-and-tasks entry's nested goals when another entry is added or removed", async () => {
   const outer = 'plan-goalstasks',
     field = 'plan-goalstasks-details-goalsetting-goals';
   const { container } = await renderGpccmp({
@@ -562,7 +557,7 @@ test('S6 plan-goalstasks: add and remove a parent retains its nested goals and n
   expectGroupCount(outer, 1);
 });
 
-test('S6 scenario inventory covers every repeated group and question', () => {
+test('finds exactly the repeating groups and questions that these tests exercise', () => {
   const groups = [
     ...editableGroups.map(([id]) => id),
     'patient-contacts',

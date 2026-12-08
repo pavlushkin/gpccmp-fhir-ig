@@ -90,7 +90,7 @@ export function installViewport(initial: Viewport = DESKTOP) {
   Object.defineProperties(window, {
     innerWidth: { configurable: true, get: () => viewport.width },
     innerHeight: { configurable: true, get: () => viewport.height },
-    // jsdom cannot scroll; actual geometry is checked by the later browser slice.
+    // jsdom cannot scroll; actual geometry is checked by browser/layout.spec.ts.
     scrollTo: { configurable: true, value: () => {} },
     matchMedia: {
       configurable: true,

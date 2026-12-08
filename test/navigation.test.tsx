@@ -1,6 +1,6 @@
 import { act, fireEvent, waitFor, within } from '@testing-library/react';
 import { inputText, selectTab } from '@aehrc/questionnaire-test-toolkit';
-import { renderGpccmp } from './support/form';
+import { expectAnswers, renderGpccmp } from './support/form';
 import { requireItem } from './support/items';
 import {
   useFormEnvironment,
@@ -8,7 +8,7 @@ import {
   DESKTOP,
   SMALL_SCREEN
 } from './support/environment';
-import { expectAnswers, string } from './support/slice6';
+import { string } from './support/fixtures';
 
 import { navigationScenarios, sections } from './support/navigation';
 
@@ -41,10 +41,10 @@ function sectionButton(container: HTMLElement, id: string) {
   return within(section).getAllByRole('button')[0];
 }
 
-describe('S7 desktop navigation', () => {
+describe('desktop navigation', () => {
   useFormEnvironment(DESKTOP);
 
-  it('S7 desktop: all four exact panels preserve edited and populated raw/cleaned answers', async () => {
+  it('shows one tab panel at a time and keeps edited and populated answers across all four tabs', async () => {
     const { container } = await renderGpccmp();
     expect(
       container.querySelectorAll('[data-test="renderer-tab-list"]')
@@ -80,7 +80,7 @@ describe('S7 desktop navigation', () => {
     }
   });
 
-  it('S7 resize: selected section and answers survive desktop/small-screen/desktop transitions', async () => {
+  it('keeps the selected section and its answers when resizing from desktop to small screen and back', async () => {
     const viewport = installViewport(DESKTOP);
     try {
       const { container } = await renderGpccmp();
@@ -111,10 +111,10 @@ describe('S7 desktop navigation', () => {
   });
 });
 
-describe('S7 smaller-screen sections', () => {
+describe('smaller-screen sections', () => {
   useFormEnvironment(SMALL_SCREEN);
 
-  it('S7 small-screen: all four sections expand/collapse, isolate content and retain raw/cleaned answers', async () => {
+  it('expands one section at a time and keeps answers when sections collapse and reopen', async () => {
     const { container } = await renderGpccmp();
     expect(
       container.querySelector('[data-test="renderer-tab-list"]')

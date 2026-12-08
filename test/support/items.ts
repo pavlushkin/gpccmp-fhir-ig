@@ -1,4 +1,4 @@
-import { getConfig } from '@testing-library/react';
+import { act, fireEvent, getConfig, within } from '@testing-library/react';
 
 /** Exact linkId selection. Repeat collections must be explicitly scoped by the caller. */
 export function queryItems(scope: ParentNode, linkId: string): HTMLElement[] {
@@ -107,4 +107,15 @@ export function waitForFormReady(
         check();
       })
   );
+}
+
+/** Open the exact plan accordion before interacting with its repeated instances. */
+export async function openGoals(container: HTMLElement) {
+  const summary = within(container)
+    .getByText('Goals and tasks', { exact: true })
+    .closest<HTMLElement>('[aria-expanded]');
+  if (summary?.getAttribute('aria-expanded') === 'false')
+    await act(async () => {
+      fireEvent.click(summary);
+    });
 }

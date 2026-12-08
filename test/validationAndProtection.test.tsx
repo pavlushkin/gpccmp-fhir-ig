@@ -124,7 +124,7 @@ async function checkFeedback(container: HTMLElement, invalidId?: string) {
   }
 }
 
-test('S5 four distinct constraints survive collection; valid initialization has no expression diagnostics', async () => {
+test('registers the four format constraints and shows no warnings for valid populated values', async () => {
   const { container } = await renderGpccmp();
   expect(
     Object.keys(questionnaireStore.getState().targetConstraints).sort()
@@ -132,7 +132,7 @@ test('S5 four distinct constraints survive collection; valid initialization has 
   await checkFeedback(container);
 });
 
-test('S5 empty response initialization: optional constraints have no format warnings or expression errors', async () => {
+test('shows no format warnings when the optional constrained fields start empty', async () => {
   const { container } = await renderGpccmp({
     questionnaireResponse: saved({})
   });
@@ -148,7 +148,7 @@ for (const [id, , valid] of targets) {
     ['alphabetic', 'A'.repeat(valid.length)],
     ['empty', '']
   ]) {
-    test(`S5 constraint ${id}: ${label}, then supported correction`, async () => {
+    test(`shows the ${id} format warning only for invalid input (${label} case), and none after valid values are reloaded`, async () => {
       const values = {
         ...validValues,
         [id]: value ? [{ valueString: value }] : []
@@ -178,7 +178,7 @@ for (const [id, , valid] of targets) {
 }
 
 for (const value of ['3000', '300', '30000', 'ABCD', '']) {
-  test(`S5 postal regex through Patient population: ${value || 'empty'}`, async () => {
+  test(`shows the regex warning only if the populated postal postcode (${value || 'empty'}) is invalid, and keeps it saved and read-only`, async () => {
     const { container } = await renderGpccmp({
       patient: {
         ...patient,
@@ -261,7 +261,7 @@ const populatedRole = {
   ]
 };
 
-test('S5 all 20 hidden items: clinical population, DOM absence, exact typed raw and cleaned retention', async () => {
+test('keeps all 20 hidden items off the page while populating and saving their answers', async () => {
   const hidden = nodes.filter((n) =>
     n.item.extension?.some(
       (e) => e.url.endsWith('/questionnaire-hidden') && e.valueBoolean
@@ -306,7 +306,7 @@ const structuralIds = [
   'practitioner-clinicdetails-address',
   `${main}-bmi-newresult-unit`
 ];
-test('S5 protection inventory accounts for all 51 nodes, 30 explicit declarations and inherited descendants', () => {
+test('lists all 51 protected items: 30 declared read-only plus their inherited descendants', () => {
   expect(nodes.filter((n) => n.item.readOnly)).toHaveLength(30);
   const protectedNodes = nodes.filter((n) => n.protected);
   expect(protectedNodes).toHaveLength(51);
@@ -316,7 +316,7 @@ test('S5 protection inventory accounts for all 51 nodes, 30 explicit declaration
 });
 
 for (const tab of ['patient', 'practitioner', 'clinicaldetails', 'plan']) {
-  test(`S5 protected ${tab}: actual locks, refused edits, unchanged typed answers, editable neighbours`, async () => {
+  test(`locks protected items on the ${tab} tab, refuses edits and keeps their answers${tab === 'practitioner' ? ' (the whole tab is protected)' : ' while neighbours stay editable'}`, async () => {
     const response = saved({
       ...protectedAnswers,
       [`${main}-height-newresultvalue`]: [{ valueDecimal: 170 }],
@@ -405,7 +405,7 @@ for (const tab of ['patient', 'practitioner', 'clinicaldetails', 'plan']) {
   });
 }
 
-test('S5 protected clinic text alternative: enabled lock, raw alternatives and cleaned precedence', async () => {
+test('locks the clinic text address when shown and saves it instead of the structured address', async () => {
   const { container } = await renderGpccmp({
     questionnaireResponse: saved(protectedAnswers),
     role: populatedRole,

@@ -5,7 +5,8 @@ import type {
   PractitionerRole,
   Location,
   Questionnaire,
-  QuestionnaireResponse
+  QuestionnaireResponse,
+  QuestionnaireResponseItemAnswer
 } from 'fhir/r4';
 import { render } from '@testing-library/react';
 import { BehavioralTestWrapper } from '@aehrc/questionnaire-test-toolkit';
@@ -17,6 +18,7 @@ import generated from '../../fsh-generated/resources/Questionnaire-GPChronicCond
 import { gpccmpClinicalAdapter } from './gpccmpClinical';
 import { requireItem, waitForFormReady } from './items';
 import { queryResponseItem } from './response';
+import { path } from './questionnaire';
 import {
   patient as defaultPatient,
   practitioner,
@@ -124,4 +126,49 @@ export function responseForPersistence() {
     generated as Questionnaire,
     getResponse()
   );
+}
+
+export function answers(
+  id: string,
+  occurrences: Record<string, number> = {},
+  response = getResponse()
+) {
+  return queryResponseItem(path(id, occurrences), response)?.answer ?? [];
+}
+export function expectAnswers(
+  id: string,
+  expected: QuestionnaireResponseItemAnswer[],
+  occurrences: Record<string, number> = {}
+) {
+  expect(answers(id, occurrences), `${id}: raw`).toEqual(expected);
+  if (expected.length === 0) {
+    const raw = queryResponseItem(path(id, occurrences));
+    expect(raw, `${id}: cleared raw item omitted`).toBeUndefined();
+    expect(raw?.answer, `${id}: absent answer property`).toBeUndefined();
+    expect(
+      queryResponseItem(path(id, occurrences), responseForPersistence()),
+      `${id}: cleaned empty item omitted`
+    ).toBeUndefined();
+  }
+  expect(
+    answers(id, occurrences, responseForPersistence()),
+    `${id}: cleaned`
+  ).toEqual(expected);
+}
+
+export function expectGroupCount(
+  id: string,
+  count: number,
+  occurrences: Record<string, number> = {}
+) {
+  const parentPath = path(id, occurrences).slice(0, -1);
+  for (const response of [getResponse(), responseForPersistence()]) {
+    const siblings = parentPath.length
+      ? queryResponseItem(parentPath, response)?.item
+      : response.item;
+    expect(
+      siblings?.filter((item) => item.linkId === id) ?? [],
+      `${id}: raw/cleaned collection size`
+    ).toHaveLength(count);
+  }
 }

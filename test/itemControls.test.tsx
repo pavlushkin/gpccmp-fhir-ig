@@ -15,20 +15,11 @@ import {
   selectTab
 } from '@aehrc/questionnaire-test-toolkit';
 import { destroyForm } from '@aehrc/smart-forms-renderer';
-import { patient } from './support/fixtures';
+import { patient, saved, sct, string } from './support/fixtures';
 import { useFormEnvironment } from './support/environment';
-import { requireItem, queryItems } from './support/items';
-import { renderGpccmp } from './support/form';
-import {
-  answers,
-  expectAnswers,
-  node,
-  nodes,
-  saved,
-  sct,
-  string,
-  openGoals
-} from './support/slice6';
+import { requireItem, queryItems, openGoals } from './support/items';
+import { answers, expectAnswers, renderGpccmp } from './support/form';
+import { node, nodes } from './support/questionnaire';
 
 useFormEnvironment();
 
@@ -130,7 +121,7 @@ async function keyboardSelect(scope: HTMLElement, id: string, display: string) {
 }
 
 for (const [id, term] of autocompletes) {
-  test(`S6 autocomplete ${id}: live coding identity, change, clear and scoped saved values`, async () => {
+  test(`saves, changes and clears live terminology codings in autocomplete ${id} without affecting the sibling row`, async () => {
     const terms = terminology[term];
     const first = await liveCoding(id, terms[0], terms[1]);
     const second = await liveCoding(id, terms[2], terms[3]);
@@ -279,7 +270,7 @@ const dropdowns = [
   ]
 ] as const;
 for (const [id, first, firstCode, second, secondCode, system] of dropdowns) {
-  test(`S6 drop-down ${id}: rendered change/clear and exact typed coding`, async () => {
+  test(`saves, changes and clears the exact coding in drop-down ${id}`, async () => {
     const { container } = await renderGpccmp({
       questionnaireResponse: saved([
         {
@@ -426,7 +417,7 @@ for (const [id, first, second, firstAnswer, secondAnswer] of [
     { valueString: 'Yes, but declined' }
   ]
 ] as const) {
-  test(`S6 radio-button ${id}: checked selection and typed change`, async () => {
+  test(`checks the selected radio button in ${id} and saves its typed answer`, async () => {
     const { container } = await renderGpccmp({
       patient: { ...patient, birthDate: '1976-08-17' }
     });
@@ -506,7 +497,7 @@ const units = [
     80
   ]
 ] as const;
-test('S6 all eight units belong to their exact typed values and three grids preserve row associations', async () => {
+test('shows each of the eight observation units beside its input and saves the value, not the unit', async () => {
   const { container } = await renderGpccmp({
     questionnaireResponse: saved([
       { id: units[2][1], answer: [{ valueDecimal: 25 }] }
@@ -532,7 +523,7 @@ test('S6 all eight units belong to their exact typed values and three grids pres
     expect(requireItem(container, id)).toBeDefined();
 });
 
-test('S6 protected checkbox: true and false remain boolean and reject user changes', async () => {
+test('keeps the no-fixed-address checkbox read-only with its saved true or false value', async () => {
   const id = 'patient-contact-homeaddress-nofixedaddress';
   for (const valueBoolean of [true, false]) {
     const rendered = await renderGpccmp({
@@ -568,9 +559,9 @@ const protectedControls = [
   'clinicaldetails-medications-recordedmedications-medication',
   'clinicaldetails-medications-recordedmedications-indication'
 ];
-// The Slice 5 mounted protected-tab cases directly assert these visible labels, typed
-// saved coding identities and lock refusals; the fresh full run retains those scenarios.
-test('S6 control ledger accounts for all 51 declarations and their layout disposition', () => {
+// The protected-tab cases in validationAndProtection.test.tsx directly assert these visible
+// labels, typed saved coding identities and lock refusals.
+test('finds exactly the 51 expected item-control declarations, including layout-only ones', () => {
   const radioIds = [
     'patient-myagedcare-registered',
     'patient-ndis-registered',
@@ -603,5 +594,6 @@ test('S6 control ledger accounts for all 51 declarations and their layout dispos
   );
   expect(declared).toHaveLength(51);
   expect(declared.map((n) => n.item.linkId).sort()).toEqual(expected.sort());
-  // Layout/navigation and actual geometry remain Slice 7, including the tab-container.
+  // Layout/navigation and actual geometry remain in navigation.test.tsx and browser/layout.spec.ts,
+  // including the tab-container.
 });
