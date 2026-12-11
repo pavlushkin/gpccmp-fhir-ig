@@ -995,6 +995,18 @@ describe('Population', () => {
         'clinicaldetails-observations-maingrid-weight-lastresultvalue'
       )
     ).toEqual([{ valueDecimal: 70 }]);
+    expect(
+      answerAt(
+        [
+          'container',
+          'clinicaldetails',
+          'clinicaldetails-observations',
+          'clinicaldetails-observations-maingrid',
+          'clinicaldetails-observations-maingrid-bmi'
+        ],
+        'clinicaldetails-observations-maingrid-bmi-lastresultvalue'
+      )
+    ).toEqual([{ valueDecimal: 24.2 }]);
   });
 
   test('shows the last waist circumference result', async () => {

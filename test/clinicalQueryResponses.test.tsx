@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { populateQuestionnaire } from '@aehrc/sdc-populate';
 import type {
+  Encounter,
   FhirResource,
   Questionnaire,
   QuestionnaireItem,
@@ -226,13 +228,15 @@ function changedAnswers(before: Answers, after: Answers): Answers {
  * deliberately fails the render when any request rejects, so request failures are tested here.
  */
 async function populate(
-  respond?: (key: string) => FhirResource | Error | undefined
+  respond?: (key: string) => FhirResource | Error | undefined,
+  encounter?: Encounter
 ) {
   const adapter = gpccmpClinicalAdapter({ resources: fullScenario });
   const { populateSuccess, populateResult } = await populateQuestionnaire({
     questionnaire,
     patient,
     user: practitioner,
+    encounter,
     fhirContext: [{ type: 'PractitionerRole', reference: roleRead }],
     fetchResourceCallback: async (query, config) => {
       const override = respond?.(requestKey(query));
@@ -259,6 +263,14 @@ describe('Clinical query responses', () => {
     expect(requests).toEqual(
       [roleRead, ...queries.map((q) => q.request)].map(requestKey).sort()
     );
+  });
+
+  test('fills every query-fed item in the full scenario', async () => {
+    const { answers } = await populateFull();
+    const missing = queries
+      .flatMap((q) => q.items)
+      .filter((id) => answers[id] === undefined);
+    expect(missing).toEqual([]);
   });
 
   test.each(queries.map((q) => [q.name, q] as const))(
@@ -335,5 +347,43 @@ describe('Clinical query responses', () => {
     };
     check(saved.item, questionnaire.item);
     expect(misplaced).toEqual([]);
+  });
+
+  test('accepts an encounter launch context, which no answer or request depends on', async () => {
+    const { answers: full, requests: fullRequests } = await populateFull();
+    const { answers, requests } = await populate(undefined, {
+      resourceType: 'Encounter',
+      id: 'encounter-1',
+      status: 'in-progress',
+      class: {
+        system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
+        code: 'AMB'
+      }
+    });
+    expect(answers).toEqual(full);
+    expect(requests).toEqual(fullRequests);
+  });
+
+  test('test/COVERAGE.md lists every initial expression exactly once', () => {
+    const expected: string[] = [];
+    const collect = (items: QuestionnaireItem[] = []) => {
+      for (const item of items) {
+        if (
+          item.extension?.some((e) =>
+            e.url.endsWith('sdc-questionnaire-initialExpression')
+          )
+        )
+          expected.push(item.linkId);
+        collect(item.item);
+      }
+    };
+    collect(questionnaire.item);
+
+    // Vitest runs from the IG root; jsdom's import.meta.url is not a file URL.
+    const table = readFileSync('test/COVERAGE.md', 'utf8').split(
+      '## Initial expressions'
+    )[1];
+    const mapped = [...table.matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]);
+    expect(mapped.sort()).toEqual(expected.sort());
   });
 });

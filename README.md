@@ -23,13 +23,16 @@ packages. Update them together and run the complete suite.
 
 ### What is covered
 
-- `test/` (Vitest and jsdom, 200 tests in 10 files): calculations, enable-when and conditional
+- `test/` (Vitest and jsdom, 203 tests in 10 files): calculations, enable-when and conditional
   display, constraints, hidden and read-only items, repeating groups and questions, item controls,
   tab navigation, and population from patient, practitioner, PractitionerRole and clinical data.
   `test/support.test.tsx` checks the test helpers themselves.
 - `test/clinicalQueryResponses.test.tsx` checks the exact clinical requests, what population does
   when each one returns no results or fails, and the shape of the saved QuestionnaireResponse. The
   toolkit fails the render on any failed request, so these tests call `@aehrc/sdc-populate` directly.
+- `test/COVERAGE.md` maps each of the 71 initial expressions, 4 launch contexts and 7 population
+  contexts to its source and to the tests that check it. A test fails if the table stops matching
+  the Questionnaire.
 - `browser/layout.spec.ts` (Playwright, Chromium): the form at 1280×900 (tabs) and 600×900 (smaller
   screen).
 
