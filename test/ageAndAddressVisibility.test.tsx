@@ -77,6 +77,14 @@ describe('My Aged Care age boundary', () => {
       }
     });
   }
+
+  test('leaves the age blank and hides My Aged Care when the patient has no birth date', async () => {
+    const { birthDate: _birthDate, ...withoutBirthDate } = patient;
+    const { container } = await renderGpccmp({ patient: withoutBirthDate });
+    expect(await getInputText(container, 'patient-age')).toBe('');
+    expect(answerAt(patientPath, 'patient-age') ?? []).toEqual([]);
+    expect(queryItem(container, 'patient-myagedcare')).toBeUndefined();
+  });
 });
 
 describe('Home Address', () => {

@@ -34,6 +34,7 @@ The tables below refer to tests by these short names.
 | smoking status | `population.test.tsx` | shows the last smoking status result |
 | alcohol status | `population.test.tsx` | shows the last alcohol consumption status result |
 | earlier plans | `population.test.tsx` | populates plan type, last completed date and in-progress status from earlier plans (`plan-type` = Review) |
+| no birth date | `ageAndAddressVisibility.test.tsx` | leaves the age blank and hides My Aged Care when the patient has no birth date |
 | clinic address variants | `ageAndAddressVisibility.test.tsx` | shows and saves only the text or structured clinic address when the Location address has lines only, text only, both or neither |
 | practitioner calculations | `calculation.test.tsx` | calculates practitioner name, phones, emails and provider numbers |
 
@@ -105,7 +106,7 @@ Every query is checked by **requests** (each sent exactly once, with the exact U
 | `patient-preferredname` | `%patient` | patient details | — |
 | `patient-preferredpronouns` | `%patient` | patient details | — |
 | `patient-dob` | `%patient` | patient details | — |
-| `patient-age` | `%patient` | patient details | — |
+| `patient-age` | `%patient` | patient details | no birth date |
 | `patient-sexatbirth` | `%patient` | patient details | — |
 | `patient-genderidentity` | `%patient` | patient details | — |
 | `patient-firstnationsstatus` | `%patient` | patient details | — |

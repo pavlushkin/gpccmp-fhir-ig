@@ -267,8 +267,20 @@ const dropdowns = [
     'In Progress',
     'in-progress',
     'http://hl7.org/fhir/care-plan-activity-status'
+  ],
+  [
+    'plan-goalstasks-details-goalsetting-status',
+    'Active',
+    'active',
+    'Withdrawn',
+    'cancelled',
+    'http://hl7.org/fhir/goal-status'
   ]
 ] as const;
+// Goal status has no itemControl; the renderer shows a choice with an answerValueSet as a drop-down.
+const undeclaredDropdowns: string[] = [
+  'plan-goalstasks-details-goalsetting-status'
+];
 for (const [id, first, firstCode, second, secondCode, system] of dropdowns) {
   test(`saves, changes and clears the exact coding in drop-down ${id}`, async () => {
     const { container } = await renderGpccmp({
@@ -582,7 +594,9 @@ test('finds exactly the 51 expected item-control declarations, including layout-
   ];
   const expected = [
     ...autocompletes.map(([id]) => id),
-    ...dropdowns.map(([id]) => id),
+    ...dropdowns
+      .map(([id]) => id)
+      .filter((id) => !undeclaredDropdowns.includes(id)),
     ...radioIds,
     ...units.map(([id]) => id),
     ...protectedControls,
