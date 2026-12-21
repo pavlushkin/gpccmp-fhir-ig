@@ -326,8 +326,10 @@ Description: "GP Chronic Condition Management Plan"
 * item[=].item[=].item[=].type = #date
 * item[=].item[=].item[=].repeats = false
 * item[=].item[=].item[=].readOnly = true
+//a birth date with no day or month counts as the end of that month or year, so the age shown is the lower of the possible ages
+//if that month or year is the current one, it counts as today, so the age is never negative
 * item[=].item[=].item[+].extension[sdc-questionnaire-initialExpression].valueExpression.language = #text/fhirpath
-* item[=].item[=].item[=].extension[sdc-questionnaire-initialExpression].valueExpression.expression = "iif(today().toString().select(substring(5,2) & substring(8,2)).toInteger() >= %patient.birthDate.toString().select(substring(5,2) & substring(8,2)).toInteger(), today().toString().substring(0,4).toInteger() - %patient.birthDate.toString().substring(0,4).toInteger(), today().toString().substring(0,4).toInteger() - %patient.birthDate.toString().substring(0,4).toInteger() - 1)"
+* item[=].item[=].item[=].extension[sdc-questionnaire-initialExpression].valueExpression.expression = "iif(today().toString().select(substring(5,2) & substring(8,2)).toInteger() >= %patient.birthDate.toString().select(iif(today().toString().startsWith($this), today().toString(), iif(length() = 4, $this & '-12-31', iif(length() = 7, $this & '-31', $this)))).select(substring(5,2) & substring(8,2)).toInteger(), today().toString().substring(0,4).toInteger() - %patient.birthDate.toString().substring(0,4).toInteger(), today().toString().substring(0,4).toInteger() - %patient.birthDate.toString().substring(0,4).toInteger() - 1)"
 * item[=].item[=].item[=].linkId = "patient-age"
 * item[=].item[=].item[=].text = "Age"
 * item[=].item[=].item[=].type = #integer

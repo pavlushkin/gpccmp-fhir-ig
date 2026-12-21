@@ -85,6 +85,32 @@ describe('My Aged Care age boundary', () => {
     expect(answerAt(patientPath, 'patient-age') ?? []).toEqual([]);
     expect(queryItem(container, 'patient-myagedcare')).toBeUndefined();
   });
+
+  // When the age could be one of two values, the form shows the lower one.
+  for (const [today, birthDate, age] of [
+    ['2026-08-17', '1976-07', 50],
+    ['2026-08-30', '1976-08', 49],
+    ['2026-08-31', '1976-08', 50],
+    ['2026-08-17', '1976-09', 49],
+    ['2026-12-30', '1976', 49],
+    ['2026-12-31', '1976', 50],
+    ['2026-08-17', '2026-08', 0],
+    ['2026-08-17', '2026', 0]
+  ] as const) {
+    test(`on ${today} shows age ${age} for the partial birth date ${birthDate} and My Aged Care only from 50`, async () => {
+      vi.setSystemTime(new Date(`${today}T12:00:00`));
+      const { container } = await renderGpccmp({
+        patient: { ...patient, birthDate }
+      });
+      expect(await getInputText(container, 'patient-age')).toBe(String(age));
+      expect(answerAt(patientPath, 'patient-age')).toEqual([
+        { valueInteger: age }
+      ]);
+      expect(Boolean(queryItem(container, 'patient-myagedcare'))).toBe(
+        age >= 50
+      );
+    });
+  }
 });
 
 describe('Home Address', () => {
